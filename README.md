@@ -20,7 +20,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | Rating Component | https://zyllio.github.io/zyllio-plugin-rating/src/rating.js |
 | Angular Timeline Component | https://zyllio.github.io/zyllio-plugin-angular/dist/plugin.js |
 | ReactJS Chart Component | https://zyllio.github.io/zyllio-plugin-reactjs/dist/plugin.js | 
-| VueJS Counter Component | https://zyllio.github.io/zyllio-plugin-vuejs/dist/js/app.js | 
+| VueJS Counter Component | https://zyllio.github.io/zyllio-plugin-vuejs/public/plugin.js | 
 | Meme Generator Action | https://zyllio.github.io/zyllio-plugin-meme-generator/src/meme.js | 
 | Custom Theme | https://zyllio.github.io/zyllio-plugin-theme/src/theme.js | 
 
@@ -121,7 +121,6 @@ const MyComponentMetadata = {
     name: 'Name', /* Name of the property displayed in Zyllio Studio  */
     type: 'row-variable', /* Type of the property (see Reference API) */
     options: [], /* Array of possible options, used only when type is PropertyTypes.Options */
-    tootip: '', /* Tooltip displayed in Zyllio Studio  */
     default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
     write: true, /* Indicates whether this property is used to save data at runtime (likely when a component allows selections or inputs) */
     main: true /* Indicates whether this property is the main one, Zyllio Studio needs it to populate the component panel. One main property must be defined */
@@ -178,7 +177,6 @@ const MyActionMetadata = {
     name: 'Meme URL', /* Label displayed in Zyllio Studio  */
     type: 'row-variable', /* Type of the property from PropertyTypes enum (see Reference API) */
     options: [], /* Array of possible options, used only when type is PropertyTypes.Options */
-    tootip: `The meme image`, /* Tooltip displayed in Zyllio Studio */
     default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
     main: true, /* Indicates whether this property is the main one */
     write: true /* Indicates whether this property is used to save data at runtime (likely when a component allows selections or inputs) */
@@ -229,7 +227,6 @@ const DateTimeMetadata = {
     id: 'date', /* Unique id of the property, should be lower case */
     name: 'Date', /* Label displayed in Zyllio Studio  */
     type: 'date', /* Type of the property (see Reference API) */
-    tootip: `The date displayed`, /* Tooltip displayed in Zyllio Studio */
     default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
     main: true, /* Indicates whether this property is the main one */
   }]
@@ -457,6 +454,6 @@ zySdk.services.loading.hide()
 Zyllio team is available for any support, feature requests and questions
 
 - email: contact@zyllio.com
-- twitter: [@zyllio](https://twitter.com/zyllio)
+- linkedin: [@zyllio](https://www.linkedin.com/company/zyllio/)
 
 
