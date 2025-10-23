@@ -23,6 +23,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | VueJS Counter Component | https://zyllio.github.io/zyllio-plugin-vuejs/public/plugin.js | 
 | Meme Generator Action | https://zyllio.github.io/zyllio-plugin-meme-generator/src/meme.js | 
 | Custom Theme | https://zyllio.github.io/zyllio-plugin-theme/src/theme.js | 
+| Week number formula | https://zyllio.github.io/zyllio-plugin-week-number/src/plugin.js | 
 
 
 # Plugin repositories
@@ -37,10 +38,11 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | VueJS Counter Component | https://github.com/zyllio/zyllio-plugin-rating | 
 | Meme Generator Action | https://github.com/zyllio/zyllio-plugin-meme-generator | 
 | Custom Theme | https://github.com/zyllio/zyllio-plugin-theme | 
+| Week number formula | https://github.com/zyllio/zyllio-plugin-week-number | 
 
 # Development environment
 
-Zyllio SDK requires Node.js 16+ installed on any operating system it runs
+Zyllio SDK requires Node.js 20+ installed on any operating system it runs
 
 Zyllio team recommends development tools that support Javascript, Typescript technical stack
 
