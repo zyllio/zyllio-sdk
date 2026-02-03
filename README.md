@@ -69,8 +69,6 @@ This statement allows the development tool to discover the services exposed by Z
 
 # Reference API
 
-All services are available from the `zySdk.services` namespace. For instance, dictionary service is accessed through this namespace: `zySdk.services.dictionary`
-
 >This document is an overview of the reference API, please consider the comprehensive Reference API for more information <a href="https://zyllio.github.io/zyllio-sdk/" target="_blank">Zyllio SDK Reference API</a> 
 
 ## Registering Components
@@ -90,7 +88,7 @@ class MyComponent extends HTMLElement {
 In addition, a Metadata is required to describe the component to Zyllio platform, see below for more details. To register a component and its metadata use the following API assuming MyComponentMetadata is a JSON object and MyComponent a custom element Class
 
 ```typescript
-zySdk.services.registry.registerComponent(MyComponentMetadata, MyComponent)
+registry.registerComponent(MyComponentMetadata, MyComponent)
 ```
 
 ## Component Metadata
@@ -150,12 +148,12 @@ class MyAction implements ActionInterface {
 
 ```
 
-To register an action to Zyllio platform, use `zySdk.services.registry` service 
+To register an action to Zyllio platform, use `registry` service 
 
 ```typescript
 const myActionInstance = new MyAction()
 
-zySdk.services.registry.registerAction(MyActionMetadata, myActionInstance)
+registry.registerAction(MyActionMetadata, myActionInstance)
 ```
 
 ## Action Metadata
@@ -201,12 +199,12 @@ class MyFunction implements FunctionInterface {
 
 ```
 
-To register a Formula function to Zyllio platform, use `zySdk.services.registry` service 
+To register a Formula function to Zyllio platform, use `registry` service 
 
 ```typescript
 const myFunctionInstance = new Myfunction()
 
-zySdk.services.registry.registerFunction(MyFunctionMetadata, myFunctionInstance)
+registry.registerFunction(MyFunctionMetadata, myFunctionInstance)
 ```
 
 ## Formula Function Metadata
@@ -257,10 +255,10 @@ const theme = {
   }
 }
 ```
-To register a new Theme, use `zySdk.services.registry` service 
+To register a new Theme, use `registry` service 
 
 ```typescript
-zySdk.services.registry.registerTheme(theme)
+registry.registerTheme(theme)
 ```
 
 ## Use theme from Visual components
@@ -279,183 +277,9 @@ These variables are set at body level automatically by Zyllio SDK at startup
 - --theme-text-color: Text color
 - --direction: Indicates whether Right To Left alignment should be activated to support Arabic and Asian languages
 
-
-
-## Access application runtime 
-
-Component and Actions may need to interact with application runtime using `zySdk.services.runtime` service 
-
-### Trigger screen transition
-
-```typescript
-zySdk.services.runtime.navigate(screen)
-```
-
-### Reset application 
-
-```typescript
-zySdk.services.runtime.reset()
-```
-
-### Navigate to specific screen 
-
-```typescript
-zySdk.services.runtime.navigate(screen)
-```
-
-### Navigate back 
-
-```typescript
-zySdk.services.runtime.back()
-```
-
-### Get current screen
-
-```typescript
-const screenId = zySdk.services.runtime.getCurrentScreenId()
-```
-
-### Trigger transition
-
-Triggers the flow transition defined by the Zyllio Studio user  
-
-```typescript
-zySdk.services.runtime.triggerTransition(element)
-```
-
-## Access property values
-
-A component or an action may need to access the property values. For instance, a component may need to get the Table assigned by the Zyllio Studio user
-
-- Component: use `zySdk.services.component` to retrieve property values
-- Actions: use `properties` argument passed to execute method
-
-```typescript
-// Action use case
-const propertyValue = properties.find(p => p.id === 'table')
-
-// Component use case
-const propertyValue = zySdk.services.component.getPropertyValue(this, 'table')
-
-// Cast the property accordingly, here it is a Table property value
-const tableId = (propertyValue as TablePropertyValueModel).tableId
-
-```
-
-## Access data dictionary
-
-A mobile appliction uses data to hold user selections accross the screen flow. For example, a product item could be selected or a phone number could be enterered
-
-Accessing data is supported by 2 services
-
-- `zySdk.services.component` to retrieve property values
-- `zySdk.services.dictionary` to read / write / monitor data dictionary
-
-### Read data dictionary
-
-```typescript
-// Action use case
-const propertyValue = properties.find(p => p.id === 'value')
-
-// Component use case
-const propertyValue = zySdk.services.component.getPropertyValue(this, 'value')
-
-const value = zySdk.services.dictionary.getValue(propertyValue)
-```
-
-### Write data dictionary
-
-```typescript
-// Action use case
-const propertyValue = properties.find(p => p.id === 'value')
-
-// Component use case
-const propertyValue = zySdk.services.component.getPropertyValue(this, 'value')
-
-zySdk.services.dictionary.setValue(propertyValue, newValue)
-```
-
-### Monitor data dictionary changes
-
-The intent is to get a notification when a data has changed likely from another component or action
-
-```typescript
-// Action use case
-const propertyValue = properties.find(p => p.id === 'value')
-
-// Component use case
-const propertyValue = zySdk.services.component.getPropertyValue(this, 'value')
-
-zySdk.services.dictionary.onChange(propertyValue, () => {
-  // Code that updates the component
-})
-```
-
-## Access Zyllio database 
-
-A component has access to Zyllio database, made of tables, through the `zySdk.services.storage` service. This is an overview, please refer to <a href="https://zyllio.github.io/zyllio-sdk/" target="_blank">Zyllio SDK Reference API</a> for more details
-
-### To insert a data row 
-```typescript
-await zySdk.services.storage.createRow(tableId, data)
-```
-
-### To update a data row
-```typescript
-await zySdk.services.storage.updateRow(tableId, rowId, data)
-```
-
-### To retrieve data rows
-
-Method 1 High level API : This convenient API supports tables, relations, filters and sorts
-
-```typescript
-
-const list: ListItemsModel = await zySdk.services.list.retrieveData(propertyValue)
-
-```
-
-Method 2 Low level API : This API returns raw data not filtered and sorted. Relation table needs to be solved before using it 
-
-```typescript
-
-const rows: TableRowsModel = zySdk.services.storage.retrieveRows(tableId)
-
-```
-
-### To delete a data row
-```typescript     
-await zySdk.services.storage.deleteRow(tableId, rowId)
-```
-
-## Display a messagebox
-
-To inform a user, a component or action could display a message box using `zySdk.services.dialog` service
-
-```typescript
-zySdk.services.dialog.show({
-  text: `Field Email is invalid`,
-  title: 'Error'
-})
-```
-
-## Display a loading icon 
-
-To inform a user a long process is happening like retrieving remote data, a component or an action could use `zySdk.services.loading` service 
-
-```typescript
-zySdk.services.loading.show()
-
-// Doing long process
-
-zySdk.services.loading.hide()
-```
-
 # Support
 
 Zyllio team is available for any support, feature requests and questions
 
 - email: contact@zyllio.com
 - linkedin: [@zyllio](https://www.linkedin.com/company/zyllio/)
-
-

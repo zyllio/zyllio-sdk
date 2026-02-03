@@ -134,7 +134,6 @@
 <a href="#reference-api" id="reference-api" style="color: inherit; text-decoration: none;">
   <h1>Reference API</h1>
 </a>
-<p>All services are available from the <code>zySdk.services</code> namespace. For instance, dictionary service is accessed through this namespace: <code>zySdk.services.dictionary</code></p>
 <blockquote>
 <p>This document is an overview of the reference API, please consider the comprehensive Reference API for more information <a href="https://zyllio.github.io/zyllio-sdk/" target="_blank">Zyllio SDK Reference API</a> </p>
 </blockquote>
@@ -148,7 +147,7 @@
 <pre><code class="language-typescript"><span class="hl-6">class</span><span class="hl-0"> </span><span class="hl-7">MyComponent</span><span class="hl-0"> </span><span class="hl-6">extends</span><span class="hl-0"> </span><span class="hl-7">HTMLElement</span><span class="hl-0"> {</span><br/><span class="hl-0">  ...</span><br/><span class="hl-0">}</span>
 </code></pre>
 <p>In addition, a Metadata is required to describe the component to Zyllio platform, see below for more details. To register a component and its metadata use the following API assuming MyComponentMetadata is a JSON object and MyComponent a custom element Class</p>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerComponent</span><span class="hl-0">(</span><span class="hl-8">MyComponentMetadata</span><span class="hl-0">, </span><span class="hl-8">MyComponent</span><span class="hl-0">)</span>
+<pre><code class="language-typescript"><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerComponent</span><span class="hl-0">(</span><span class="hl-8">MyComponentMetadata</span><span class="hl-0">, </span><span class="hl-8">MyComponent</span><span class="hl-0">)</span>
 </code></pre>
 
 <a href="#component-metadata" id="component-metadata" style="color: inherit; text-decoration: none;">
@@ -171,8 +170,8 @@
 <p>An Action is a Typescript class that implements <code>ActionInterface</code> and implements an <code>execute</code> method as per this example</p>
 <pre><code class="language-typescript"><span class="hl-6">class</span><span class="hl-0"> </span><span class="hl-7">MyAction</span><span class="hl-0"> </span><span class="hl-6">implements</span><span class="hl-0"> </span><span class="hl-7">ActionInterface</span><span class="hl-0"> {</span><br/><span class="hl-0">  </span><span class="hl-6">async</span><span class="hl-0"> </span><span class="hl-9">execute</span><span class="hl-0">(</span><span class="hl-8">properties</span><span class="hl-0">: </span><span class="hl-7">PropertyModel</span><span class="hl-0">[]) {</span><br/><span class="hl-0">    ...</span><br/><span class="hl-0">  }</span><br/><span class="hl-0">}</span><br/>
 </code></pre>
-<p>To register an action to Zyllio platform, use <code>zySdk.services.registry</code> service </p>
-<pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">myActionInstance</span><span class="hl-0"> = </span><span class="hl-6">new</span><span class="hl-0"> </span><span class="hl-9">MyAction</span><span class="hl-0">()</span><br/><br/><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerAction</span><span class="hl-0">(</span><span class="hl-8">MyActionMetadata</span><span class="hl-0">, </span><span class="hl-8">myActionInstance</span><span class="hl-0">)</span>
+<p>To register an action to Zyllio platform, use <code>registry</code> service </p>
+<pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">myActionInstance</span><span class="hl-0"> = </span><span class="hl-6">new</span><span class="hl-0"> </span><span class="hl-9">MyAction</span><span class="hl-0">()</span><br/><br/><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerAction</span><span class="hl-0">(</span><span class="hl-8">MyActionMetadata</span><span class="hl-0">, </span><span class="hl-8">myActionInstance</span><span class="hl-0">)</span>
 </code></pre>
 
 <a href="#action-metadata" id="action-metadata" style="color: inherit; text-decoration: none;">
@@ -189,8 +188,8 @@
 <p>A Function is a Typescript class that implements <code>FunctionInterface</code> and implement an <code>execute</code> method as per this example</p>
 <pre><code class="language-typescript"><span class="hl-6">class</span><span class="hl-0"> </span><span class="hl-7">MyFunction</span><span class="hl-0"> </span><span class="hl-6">implements</span><span class="hl-0"> </span><span class="hl-7">FunctionInterface</span><span class="hl-0"> {</span><br/><span class="hl-0">  </span><span class="hl-9">execute</span><span class="hl-0">(</span><span class="hl-8">properties</span><span class="hl-0">: </span><span class="hl-7">PropertyModel</span><span class="hl-0">[]) {</span><br/><span class="hl-0">    ...</span><br/><span class="hl-0">  }</span><br/><span class="hl-0">}</span><br/>
 </code></pre>
-<p>To register a Formula function to Zyllio platform, use <code>zySdk.services.registry</code> service </p>
-<pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">myFunctionInstance</span><span class="hl-0"> = </span><span class="hl-6">new</span><span class="hl-0"> </span><span class="hl-9">Myfunction</span><span class="hl-0">()</span><br/><br/><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerFunction</span><span class="hl-0">(</span><span class="hl-8">MyFunctionMetadata</span><span class="hl-0">, </span><span class="hl-8">myFunctionInstance</span><span class="hl-0">)</span>
+<p>To register a Formula function to Zyllio platform, use <code>registry</code> service </p>
+<pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">myFunctionInstance</span><span class="hl-0"> = </span><span class="hl-6">new</span><span class="hl-0"> </span><span class="hl-9">Myfunction</span><span class="hl-0">()</span><br/><br/><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerFunction</span><span class="hl-0">(</span><span class="hl-8">MyFunctionMetadata</span><span class="hl-0">, </span><span class="hl-8">myFunctionInstance</span><span class="hl-0">)</span>
 </code></pre>
 
 <a href="#formula-function-metadata" id="formula-function-metadata" style="color: inherit; text-decoration: none;">
@@ -207,8 +206,8 @@
 <p>A theme is defined as per these specifications</p>
 <pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">theme</span><span class="hl-0"> = {</span><br/><span class="hl-0">  </span><span class="hl-8">name:</span><span class="hl-0"> </span><span class="hl-5">&#39;MyTheme&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Name displayed in Zyllio Studio  */</span><br/><span class="hl-0">  </span><span class="hl-8">theme:</span><span class="hl-0"> {</span><br/><span class="hl-0">    </span><span class="hl-8">primaryColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#4f7d96&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Background color used in primary components (header, footer) */</span><br/><span class="hl-0">    </span><span class="hl-8">primaryTextColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#ffffff&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Text color used in primary components (header, footer) */</span><br/><span class="hl-0">    </span><span class="hl-8">secondaryColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#fe844b&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Background color used in secondary components (button, list, carousel) */</span><br/><span class="hl-0">    </span><span class="hl-8">secondaryTextColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#ffffff&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Text color used in secondary components (button, list, carousel) */</span><br/><span class="hl-0">    </span><span class="hl-8">tertiaryColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#0000000a&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Background color used in tertiary components (input fields) */</span><span class="hl-0">  </span><br/><span class="hl-0">    </span><span class="hl-8">tertiaryTextColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#000000&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Text color used in tertiary components (input fields) */</span><br/><span class="hl-0">    </span><span class="hl-8">backgroundColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#f0f6f9&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Screen background color */</span><br/><span class="hl-0">    </span><span class="hl-8">textColor:</span><span class="hl-0"> </span><span class="hl-5">&#39;#474f5b&#39;</span><span class="hl-0">, </span><span class="hl-1">/* Text color */</span><br/><span class="hl-0">    </span><span class="hl-8">rtl:</span><span class="hl-0"> </span><span class="hl-6">false</span><span class="hl-0"> </span><span class="hl-1">/* Indicates whether Right To Left alignment should be activated mainly to support Arabic and Asian languages */</span><br/><span class="hl-0">  }</span><br/><span class="hl-0">}</span>
 </code></pre>
-<p>To register a new Theme, use <code>zySdk.services.registry</code> service </p>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerTheme</span><span class="hl-0">(</span><span class="hl-8">theme</span><span class="hl-0">)</span>
+<p>To register a new Theme, use <code>registry</code> service </p>
+<pre><code class="language-typescript"><span class="hl-8">registry</span><span class="hl-0">.</span><span class="hl-9">registerTheme</span><span class="hl-0">(</span><span class="hl-8">theme</span><span class="hl-0">)</span>
 </code></pre>
 
 <a href="#use-theme-from-visual-components" id="use-theme-from-visual-components" style="color: inherit; text-decoration: none;">
@@ -227,135 +226,6 @@
 <li>--theme-text-color: Text color</li>
 <li>--direction: Indicates whether Right To Left alignment should be activated to support Arabic and Asian languages</li>
 </ul>
-
-<a href="#access-application-runtime" id="access-application-runtime" style="color: inherit; text-decoration: none;">
-  <h2>Access application runtime</h2>
-</a>
-<p>Component and Actions may need to interact with application runtime using <code>zySdk.services.runtime</code> service </p>
-
-<a href="#trigger-screen-transition" id="trigger-screen-transition" style="color: inherit; text-decoration: none;">
-  <h3>Trigger screen transition</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">navigate</span><span class="hl-0">(</span><span class="hl-8">screen</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#reset-application" id="reset-application" style="color: inherit; text-decoration: none;">
-  <h3>Reset application</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">reset</span><span class="hl-0">()</span>
-</code></pre>
-
-<a href="#navigate-to-specific-screen" id="navigate-to-specific-screen" style="color: inherit; text-decoration: none;">
-  <h3>Navigate to specific screen</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">navigate</span><span class="hl-0">(</span><span class="hl-8">screen</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#navigate-back" id="navigate-back" style="color: inherit; text-decoration: none;">
-  <h3>Navigate back</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">back</span><span class="hl-0">()</span>
-</code></pre>
-
-<a href="#get-current-screen" id="get-current-screen" style="color: inherit; text-decoration: none;">
-  <h3>Get current screen</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">screenId</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">getCurrentScreenId</span><span class="hl-0">()</span>
-</code></pre>
-
-<a href="#trigger-transition" id="trigger-transition" style="color: inherit; text-decoration: none;">
-  <h3>Trigger transition</h3>
-</a>
-<p>Triggers the flow transition defined by the Zyllio Studio user  </p>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">runtime</span><span class="hl-0">.</span><span class="hl-9">triggerTransition</span><span class="hl-0">(</span><span class="hl-8">element</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#access-property-values" id="access-property-values" style="color: inherit; text-decoration: none;">
-  <h2>Access property values</h2>
-</a>
-<p>A component or an action may need to access the property values. For instance, a component may need to get the Table assigned by the Zyllio Studio user</p>
-<ul>
-<li>Component: use <code>zySdk.services.component</code> to retrieve property values</li>
-<li>Actions: use <code>properties</code> argument passed to execute method</li>
-</ul>
-<pre><code class="language-typescript"><span class="hl-1">// Action use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">properties</span><span class="hl-0">.</span><span class="hl-9">find</span><span class="hl-0">(</span><span class="hl-8">p</span><span class="hl-0"> </span><span class="hl-6">=&gt;</span><span class="hl-0"> </span><span class="hl-8">p</span><span class="hl-0">.</span><span class="hl-8">id</span><span class="hl-0"> === </span><span class="hl-5">&#39;table&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-1">// Component use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">component</span><span class="hl-0">.</span><span class="hl-9">getPropertyValue</span><span class="hl-0">(</span><span class="hl-6">this</span><span class="hl-0">, </span><span class="hl-5">&#39;table&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-1">// Cast the property accordingly, here it is a Table property value</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">tableId</span><span class="hl-0"> = (</span><span class="hl-8">propertyValue</span><span class="hl-0"> </span><span class="hl-12">as</span><span class="hl-0"> </span><span class="hl-7">TablePropertyValueModel</span><span class="hl-0">).</span><span class="hl-8">tableId</span><br/>
-</code></pre>
-
-<a href="#access-data-dictionary" id="access-data-dictionary" style="color: inherit; text-decoration: none;">
-  <h2>Access data dictionary</h2>
-</a>
-<p>A mobile appliction uses data to hold user selections accross the screen flow. For example, a product item could be selected or a phone number could be enterered</p>
-<p>Accessing data is supported by 2 services</p>
-<ul>
-<li><code>zySdk.services.component</code> to retrieve property values</li>
-<li><code>zySdk.services.dictionary</code> to read / write / monitor data dictionary</li>
-</ul>
-
-<a href="#read-data-dictionary" id="read-data-dictionary" style="color: inherit; text-decoration: none;">
-  <h3>Read data dictionary</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-1">// Action use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">properties</span><span class="hl-0">.</span><span class="hl-9">find</span><span class="hl-0">(</span><span class="hl-8">p</span><span class="hl-0"> </span><span class="hl-6">=&gt;</span><span class="hl-0"> </span><span class="hl-8">p</span><span class="hl-0">.</span><span class="hl-8">id</span><span class="hl-0"> === </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-1">// Component use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">component</span><span class="hl-0">.</span><span class="hl-9">getPropertyValue</span><span class="hl-0">(</span><span class="hl-6">this</span><span class="hl-0">, </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">value</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">dictionary</span><span class="hl-0">.</span><span class="hl-9">getValue</span><span class="hl-0">(</span><span class="hl-8">propertyValue</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#write-data-dictionary" id="write-data-dictionary" style="color: inherit; text-decoration: none;">
-  <h3>Write data dictionary</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-1">// Action use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">properties</span><span class="hl-0">.</span><span class="hl-9">find</span><span class="hl-0">(</span><span class="hl-8">p</span><span class="hl-0"> </span><span class="hl-6">=&gt;</span><span class="hl-0"> </span><span class="hl-8">p</span><span class="hl-0">.</span><span class="hl-8">id</span><span class="hl-0"> === </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-1">// Component use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">component</span><span class="hl-0">.</span><span class="hl-9">getPropertyValue</span><span class="hl-0">(</span><span class="hl-6">this</span><span class="hl-0">, </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">dictionary</span><span class="hl-0">.</span><span class="hl-9">setValue</span><span class="hl-0">(</span><span class="hl-8">propertyValue</span><span class="hl-0">, </span><span class="hl-8">newValue</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#monitor-data-dictionary-changes" id="monitor-data-dictionary-changes" style="color: inherit; text-decoration: none;">
-  <h3>Monitor data dictionary changes</h3>
-</a>
-<p>The intent is to get a notification when a data has changed likely from another component or action</p>
-<pre><code class="language-typescript"><span class="hl-1">// Action use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">properties</span><span class="hl-0">.</span><span class="hl-9">find</span><span class="hl-0">(</span><span class="hl-8">p</span><span class="hl-0"> </span><span class="hl-6">=&gt;</span><span class="hl-0"> </span><span class="hl-8">p</span><span class="hl-0">.</span><span class="hl-8">id</span><span class="hl-0"> === </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-1">// Component use case</span><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">propertyValue</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">component</span><span class="hl-0">.</span><span class="hl-9">getPropertyValue</span><span class="hl-0">(</span><span class="hl-6">this</span><span class="hl-0">, </span><span class="hl-5">&#39;value&#39;</span><span class="hl-0">)</span><br/><br/><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">dictionary</span><span class="hl-0">.</span><span class="hl-9">onChange</span><span class="hl-0">(</span><span class="hl-8">propertyValue</span><span class="hl-0">, () </span><span class="hl-6">=&gt;</span><span class="hl-0"> {</span><br/><span class="hl-0">  </span><span class="hl-1">// Code that updates the component</span><br/><span class="hl-0">})</span>
-</code></pre>
-
-<a href="#access-zyllio-database" id="access-zyllio-database" style="color: inherit; text-decoration: none;">
-  <h2>Access Zyllio database</h2>
-</a>
-<p>A component has access to Zyllio database, made of tables, through the <code>zySdk.services.storage</code> service. This is an overview, please refer to <a href="https://zyllio.github.io/zyllio-sdk/" target="_blank">Zyllio SDK Reference API</a> for more details</p>
-
-<a href="#to-insert-a-data-row" id="to-insert-a-data-row" style="color: inherit; text-decoration: none;">
-  <h3>To insert a data row</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-12">await</span><span class="hl-0"> </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">storage</span><span class="hl-0">.</span><span class="hl-9">createRow</span><span class="hl-0">(</span><span class="hl-8">tableId</span><span class="hl-0">, </span><span class="hl-8">data</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#to-update-a-data-row" id="to-update-a-data-row" style="color: inherit; text-decoration: none;">
-  <h3>To update a data row</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-12">await</span><span class="hl-0"> </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">storage</span><span class="hl-0">.</span><span class="hl-9">updateRow</span><span class="hl-0">(</span><span class="hl-8">tableId</span><span class="hl-0">, </span><span class="hl-8">rowId</span><span class="hl-0">, </span><span class="hl-8">data</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#to-retrieve-data-rows" id="to-retrieve-data-rows" style="color: inherit; text-decoration: none;">
-  <h3>To retrieve data rows</h3>
-</a>
-<p>Method 1 High level API : This convenient API supports tables, relations, filters and sorts</p>
-<pre><code class="language-typescript"><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">list</span><span class="hl-0">: </span><span class="hl-7">ListItemsModel</span><span class="hl-0"> = </span><span class="hl-12">await</span><span class="hl-0"> </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">list</span><span class="hl-0">.</span><span class="hl-9">retrieveData</span><span class="hl-0">(</span><span class="hl-8">propertyValue</span><span class="hl-0">)</span><br/>
-</code></pre>
-<p>Method 2 Low level API : This API returns raw data not filtered and sorted. Relation table needs to be solved before using it </p>
-<pre><code class="language-typescript"><br/><span class="hl-6">const</span><span class="hl-0"> </span><span class="hl-10">rows</span><span class="hl-0">: </span><span class="hl-7">TableRowsModel</span><span class="hl-0"> = </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">storage</span><span class="hl-0">.</span><span class="hl-9">retrieveRows</span><span class="hl-0">(</span><span class="hl-8">tableId</span><span class="hl-0">)</span><br/>
-</code></pre>
-
-<a href="#to-delete-a-data-row" id="to-delete-a-data-row" style="color: inherit; text-decoration: none;">
-  <h3>To delete a data row</h3>
-</a>
-<pre><code class="language-typescript"><span class="hl-12">await</span><span class="hl-0"> </span><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">storage</span><span class="hl-0">.</span><span class="hl-9">deleteRow</span><span class="hl-0">(</span><span class="hl-8">tableId</span><span class="hl-0">, </span><span class="hl-8">rowId</span><span class="hl-0">)</span>
-</code></pre>
-
-<a href="#display-a-messagebox" id="display-a-messagebox" style="color: inherit; text-decoration: none;">
-  <h2>Display a messagebox</h2>
-</a>
-<p>To inform a user, a component or action could display a message box using <code>zySdk.services.dialog</code> service</p>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">dialog</span><span class="hl-0">.</span><span class="hl-9">show</span><span class="hl-0">({</span><br/><span class="hl-0">  </span><span class="hl-8">text:</span><span class="hl-0"> </span><span class="hl-5">`Field Email is invalid`</span><span class="hl-0">,</span><br/><span class="hl-0">  </span><span class="hl-8">title:</span><span class="hl-0"> </span><span class="hl-5">&#39;Error&#39;</span><br/><span class="hl-0">})</span>
-</code></pre>
-
-<a href="#display-a-loading-icon" id="display-a-loading-icon" style="color: inherit; text-decoration: none;">
-  <h2>Display a loading icon</h2>
-</a>
-<p>To inform a user a long process is happening like retrieving remote data, a component or an action could use <code>zySdk.services.loading</code> service </p>
-<pre><code class="language-typescript"><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">loading</span><span class="hl-0">.</span><span class="hl-9">show</span><span class="hl-0">()</span><br/><br/><span class="hl-1">// Doing long process</span><br/><br/><span class="hl-8">zySdk</span><span class="hl-0">.</span><span class="hl-8">services</span><span class="hl-0">.</span><span class="hl-8">loading</span><span class="hl-0">.</span><span class="hl-9">hide</span><span class="hl-0">()</span>
-</code></pre>
 
 <a href="#support" id="support" style="color: inherit; text-decoration: none;">
   <h1>Support</h1>
