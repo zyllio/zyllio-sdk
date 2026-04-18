@@ -39,7 +39,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | Meme Generator Action | https://github.com/zyllio/zyllio-plugin-meme-generator | 
 | Custom Theme | https://github.com/zyllio/zyllio-plugin-theme | 
 | Week number formula | https://github.com/zyllio/zyllio-plugin-week-number | 
-| Week number formula | https://github.com/zyllio/zyllio-plugin-formula | 
+| Area number formula | https://github.com/zyllio/zyllio-plugin-formula | 
 
 # Development environment
 
