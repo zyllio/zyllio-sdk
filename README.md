@@ -3,9 +3,9 @@
 Zyllio SDK is a development kit that allows developers to extend Zyllio Studio by creating Plugins. These plugins contain Components, Actions, Formula functions and Themes
 
 - Components are Visual Components set in screens like Texts, Lists, Buttons, ...
-- Actions are pieces of logic executed when the mobile app. user presses a button
+- Actions are pieces of logic executed when the app user presses a button
 - Formula functions are piece of presentation to display complex data (math, substring, unit convertion, distance calculation...)
-- Themes are shade of colors to customize the appearance of screens across the whole mobile app
+- Themes are shade of colors to customize the appearance of screens across the whole app
 
 It is the decision of developer to define the granularity of a plugin, it may contain any number of Components, Actions, Functions and Themes altogether 
 
@@ -23,7 +23,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | VueJS Counter Component | https://zyllio.github.io/zyllio-plugin-vuejs/public/plugin.js | 
 | Meme Generator Action | https://zyllio.github.io/zyllio-plugin-meme-generator/src/meme.js | 
 | Custom Theme | https://zyllio.github.io/zyllio-plugin-theme/src/theme.js | 
-| Week number formula | https://zyllio.github.io/zyllio-plugin-week-number/src/plugin.js | 
+| Area number formula | https://zyllio.github.io/zyllio-plugin-formula/plugin.js | 
 
 
 # Plugin repositories
@@ -39,6 +39,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | Meme Generator Action | https://github.com/zyllio/zyllio-plugin-meme-generator | 
 | Custom Theme | https://github.com/zyllio/zyllio-plugin-theme | 
 | Week number formula | https://github.com/zyllio/zyllio-plugin-week-number | 
+| Week number formula | https://github.com/zyllio/zyllio-plugin-formula | 
 
 # Development environment
 
@@ -77,11 +78,47 @@ Zyllio Components have to implement a CustomElement from [Web Components](https:
 
 Please refer to GitHub examples to review components made with different technologies
 
+Component properties are injected by the SDK wrapper using the property `id` defined in metadata.
+
+For primitive property types such as `text`, `number`, `boolean`, `date`, `options` or `screen`, the wrapper writes the value as an HTML attribute on the inner custom element. In practice, a component can usually read its input with `this.getAttribute('<property-id>')`.
+
+For richer types, the wrapper assigns values directly on the element instance instead of using HTML attributes:
+- `table` properties are assigned as element properties
+- `row-variable` properties are assigned as element properties
+
+To send a value back to Zyllio, the component must dispatch a `CustomEvent` from the inner element. The wrapper listens in particular to these events:
+- `changed`: updates a writable property in the data dictionary from `event.detail`, for example `this.dispatchEvent(new CustomEvent('changed', { detail: { value: newValue } }))`
+- `selected`: updates a `row-variable` or `row-column-variable` selection from `event.detail`
+- `update-row`: updates table row data using `event.detail.item` and `event.detail.fields`
+
+This means a simple input component usually reads with `getAttribute('<property-id>')` and writes back with a `changed` custom event.
+
 Here is fairly simple example based on Pure Javascript
 
 ```typescript 
 class MyComponent extends HTMLElement {
-  ...
+
+  constructor() {
+
+    this.shadow = this.attachShadow({ mode: 'open' });
+  }
+
+  connectedCallback() {
+
+    this.shadow.innerHTML = HtmlContent;
+
+    this.render()
+  }
+
+  render() {
+
+    const element = this.shadowRoot.querySelector('div')
+
+    const value = this.getAttribute('value')
+
+    element.innerText = '⭐'.repeat(parseInt(value))
+  }
+  
 }
 ``` 
 
@@ -135,25 +172,63 @@ const MyComponentMetadata = {
 
 ## Registering Actions
 
-An action is a piece of logic executed by the mobile app. most of the time when a component is pressed
+An action is a piece of logic executed by the app, most of the time when a component is pressed
 
-An Action is a Typescript class that implements `ActionInterface` and implements an `execute` method as per this example
+An Action is a Typescript class that implements `ActionInterface`.
+
+Its property values are resolved by Zyllio SDK and injected into the action instance as class members before `execute()` is called.
 
 ```typescript
 class MyAction implements ActionInterface {
-  async execute(properties: PropertyModel[]) {
-    ...
+  message: string
+
+  async execute(): Promise<string | null> {
+    console.log(this.message)
+    return 'complete'
+  }
+}
+```
+
+When an action needs to update a variable or a row value, mark the target property with `write: true` in metadata and assign the new value to the matching class member inside `execute()`.
+
+Studio lets the user choose where to write, and the runtime persists the value when the action updates the property.
+
+```typescript
+class MyAction implements ActionInterface {
+  text: string
+
+  async execute(): Promise<string | null> {
+
+    const generatedValue = 'A new value'
+
+    this.text = generatedValue
+
+    return 'complete'
   }
 }
 
+const MyActionMetadata = {
+  metadataVersion: 2,
+  id: 'my-action',
+  label: 'My action',
+  category: 'Utilities',
+  properties: [{
+    id: 'text',
+    name: 'Write in',
+    type: 'text',
+    default: '',
+    write: true
+  }]
+}
 ```
 
-To register an action to Zyllio platform, use `registry` service 
+
+To register an action to Zyllio platform, use `registry` service.
+
+Actions must be registered with their constructor, not with an instance.
 
 ```typescript
-const myActionInstance = new MyAction()
-
-registry.registerAction(MyActionMetadata, myActionInstance)
+registry.registerAction(MyActionMetadata, MyAction)
 ```
 
 ## Action Metadata
@@ -168,6 +243,7 @@ const Icon = `
 `
 
 const MyActionMetadata = {
+  metadataVersion: 2,
   id: 'get-random-meme', /* Unique identifier, must be lower case */
   icon: Icon, /* SVG icon displayed in Zyllio Studio */
   label: 'Get random meme', /* Label displayed in Zyllio Studio */
@@ -179,7 +255,7 @@ const MyActionMetadata = {
     options: [], /* Array of possible options, used only when type is PropertyTypes.Options */
     default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
     main: true, /* Indicates whether this property is the main one */
-    write: true /* Indicates whether this property is used to save data at runtime (likely when a component allows selections or inputs) */
+    write: true /* Indicates whether this property is used to save data at runtime (likely when an action needs to set data) */
   }]
 }
 ```
@@ -188,23 +264,29 @@ const MyActionMetadata = {
 
 Formula functions are piece of presentation to display complex data (math, substring, unit convertion, distance calculation)
 
-A Function is a Typescript class that implements `FunctionInterface` and implement an `execute` method as per this example
+A generation 2 Function is a Typescript class that implements `FunctionInterface`.
+
+Its property values are resolved by Zyllio SDK and injected into the function instance as class members before `execute()` is called.
 
 ```typescript
-class MyFunction implements FunctionInterface {
-  execute(properties: PropertyModel[]) {
-    ...
+class AreaFunction implements FunctionInterface {
+  
+  width: number
+  height: number
+
+  async execute(): Promise<string> {
+    return (this.width * this.height).toString()
   }
 }
 
 ```
 
-To register a Formula function to Zyllio platform, use `registry` service 
+To register a Formula function to Zyllio platform, use `registry` service.
+
+Generation 2 formula functions must be registered with their constructor, not with an instance.
 
 ```typescript
-const myFunctionInstance = new Myfunction()
-
-registry.registerFunction(MyFunctionMetadata, myFunctionInstance)
+registry.registerFunction(AreaMetadata, AreaFunction)
 ```
 
 ## Formula Function Metadata
@@ -212,30 +294,34 @@ registry.registerFunction(MyFunctionMetadata, myFunctionInstance)
 Function Metadata is a static Javascript object that describes the function, it is required by Zyllio Studio to display its properties from the Formula Editor. This metadata is compliant to these specifications
 
 ```typescript
-const IconData = `
-  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="#cccccc">
-    <path d="M9,10H7V12H9V10M13,10H11V12H13V10M17,10H15V12H17V10M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V8H19V19Z" />
-  </svg>
-`
+const IconData =
+  '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">' +
+  '<path d="M4 6H20V18H4V6M6 8V16H18V8H6Z" />' +
+  '</svg>';
 
-const DateTimeMetadata = {
-  id: 'date', /* Unique identifier, must be lower case */
-  icon: IconData, /* SVG icon displayed in Zyllio Studio */
-  label: 'New date & time', /* Label displayed in Zyllio Studio */
-  category: 'Date', /* Category in which the function is displayed in Zyllio Studio  */
-  properties: [{ /* Properties to configure the function */
-    id: 'date', /* Unique id of the property, should be lower case */
-    name: 'Date', /* Label displayed in Zyllio Studio  */
-    type: 'date', /* Type of the property (see Reference API) */
-    default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
-    main: true, /* Indicates whether this property is the main one */
+const AreaMetadata = {
+  metadataVersion: 2,
+  id: 'area',
+  icon: IconData,
+  label: 'Area',
+  category: 'Number',
+  properties: [{
+    id: 'width',
+    name: 'Width',
+    type: 'number',
+    default: '0',
+  }, {
+    id: 'height',
+    name: 'Height',
+    type: 'number',
+    default: '0',
   }]
 }
 ```
 
 ## Registering Themes
 
-Themes are shade of colors to customize the appearance of screens across the whole mobile app
+Themes are shade of colors to customize the appearance of screens across the whole app
 
 A theme is defined as per these specifications
 
