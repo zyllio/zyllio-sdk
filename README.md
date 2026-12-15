@@ -2,10 +2,10 @@
 
 Zyllio SDK is a development kit that allows developers to extend Zyllio Studio by creating Plugins. These plugins contain Components, Actions, Formula functions and Themes
 
-- Components are Visual Components set in screens like Texts, Lists, Buttons, ...
-- Actions are pieces of logic executed when the app user presses a button
-- Formula functions are piece of presentation to display complex data (math, substring, unit convertion, distance calculation...)
-- Themes are shade of colors to customize the appearance of screens across the whole app
+- Components are visual elements placed on screens, such as text, lists and buttons.
+- Actions execute logic in response to events, such as a button press.
+- Formula functions calculate values, for example using mathematics, substrings, unit conversion or distance calculations.
+- Themes define colors that customize screens across the app.
 
 It is the decision of developer to define the granularity of a plugin, it may contain any number of Components, Actions, Functions and Themes altogether 
 
@@ -35,7 +35,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 | Rating Component | https://github.com/zyllio/zyllio-plugin-rating |
 | Angular Timeline Component | https://github.com/zyllio/zyllio-plugin-angular |
 | ReactJS Chart Component | https://github.com/zyllio/zyllio-plugin-reactjs | 
-| VueJS Counter Component | https://github.com/zyllio/zyllio-plugin-rating | 
+| VueJS Counter Component | https://github.com/zyllio/zyllio-plugin-vuejs |
 | Meme Generator Action | https://github.com/zyllio/zyllio-plugin-meme-generator | 
 | Custom Theme | https://github.com/zyllio/zyllio-plugin-theme | 
 | Week number formula | https://github.com/zyllio/zyllio-plugin-week-number | 
@@ -43,7 +43,7 @@ Use these pre-built plugins to experiment Zyllio Plugins within Zyllio Studio
 
 # Development environment
 
-Zyllio SDK requires Node.js 20+ installed on any operating system it runs
+Use Node.js 24 for the development environment.
 
 Zyllio team recommends development tools that support Javascript, Typescript technical stack
 
@@ -51,7 +51,7 @@ These following tools are recommended: <a href="https://code.visualstudio.com/" 
 
 ## Install Zyllio SDK
 
-To install Zyllio SDK run the folowing command
+To install Zyllio SDK, run the following command:
 ```Shell
 npm install @zyllio/zy-sdk --save-dev
 ```
@@ -66,7 +66,7 @@ To use Zyllio SDK, add this statement at the top of your index file
 /// <reference types="@zyllio/zy-sdk" />
 ```
 
-This statement allows the development tool to discover the services exposed by Zyllio SDK and thus provide completion and inline documentation
+This statement allows the development tool to discover the global `zySdk` and provide completion and inline documentation. Import types used in TypeScript examples with `import type { ActionInterface, FunctionInterface } from '@zyllio/zy-sdk'`. The host provides `zySdk` at runtime.
 
 # Reference API
 
@@ -87,27 +87,31 @@ For richer types, the wrapper assigns values directly on the element instance in
 - `row-variable` properties are assigned as element properties
 
 To send a value back to Zyllio, the component must dispatch a `CustomEvent` from the inner element. The wrapper listens in particular to these events:
-- `changed`: updates a writable property in the data dictionary from `event.detail`, for example `this.dispatchEvent(new CustomEvent('changed', { detail: { value: newValue } }))`
-- `selected`: updates a `row-variable` or `row-column-variable` selection from `event.detail`
-- `update-row`: updates table row data using `event.detail.item` and `event.detail.fields`
+- `changed`: the first key in `detail` must be the property ID, for example `this.dispatchEvent(new CustomEvent('changed', { detail: { value: newValue } }))` for a property named `value`.
+- `selected`: the first key is the selection property ID and its value is a table item containing `_id`, an array of such items, or `null` to clear the selection. For example: `detail: { selection: item }`.
+- `update-row`: `detail.item` is a table item containing `_id`, and `detail.fields` is an array of `{ name, value }` objects. `name` is the displayed column property name or table field name, not necessarily its ID.
 
 This means a simple input component usually reads with `getAttribute('<property-id>')` and writes back with a `changed` custom event.
 
-Here is fairly simple example based on Pure Javascript
+Here is a simple JavaScript example:
 
-```typescript 
+```javascript
 class MyComponent extends HTMLElement {
 
   constructor() {
-
-    this.shadow = this.attachShadow({ mode: 'open' });
+    super()
+    this.attachShadow({ mode: 'open' })
   }
 
   connectedCallback() {
-
-    this.shadow.innerHTML = HtmlContent;
-
+    this.shadowRoot.innerHTML = '<div></div>'
     this.render()
+  }
+
+  static get observedAttributes() { return ['value'] }
+
+  attributeChangedCallback() {
+    if (this.isConnected) this.render()
   }
 
   render() {
@@ -116,7 +120,8 @@ class MyComponent extends HTMLElement {
 
     const value = this.getAttribute('value')
 
-    element.innerText = '⭐'.repeat(parseInt(value))
+    const count = Number.parseInt(value, 10)
+    element.innerText = '⭐'.repeat(Number.isFinite(count) ? Math.max(0, count) : 0)
   }
   
 }
@@ -125,7 +130,7 @@ class MyComponent extends HTMLElement {
 In addition, a Metadata is required to describe the component to Zyllio platform, see below for more details. To register a component and its metadata use the following API assuming MyComponentMetadata is a JSON object and MyComponent a custom element Class
 
 ```typescript
-registry.registerComponent(MyComponentMetadata, MyComponent)
+zySdk.services.registry.registerComponent(MyComponentMetadata, MyComponent)
 ```
 
 ## Component Metadata
@@ -151,12 +156,11 @@ const MyComponentMetadata = {
   icon: Icon, /* SVG icon displayed in Zyllio Studio  */
   label: 'List', /* Label displayed in Zyllio Studio  */
   category: 'Basics', /* Category in which the component is displayed in Zyllio Studio */
-  subCategory: 'Lists', /* Sub category in which the component is displayed in Zyllio Studio */
   hidden: false, /* Should be false */
   properties: [{ /* Properties to configure the component */
-    id: 'name', /* Unique id of the property, should be lower case */
-    name: 'Name', /* Name of the property displayed in Zyllio Studio  */
-    type: 'row-variable', /* Type of the property (see Reference API) */
+    id: 'value', /* Unique id of the property, should be lower case */
+    name: 'Value', /* Name of the property displayed in Zyllio Studio */
+    type: 'number', /* Type of the property (see Reference API) */
     options: [], /* Array of possible options, used only when type is PropertyTypes.Options */
     default: '', /* Default value if any, it is assigned at component creation by Zyllio Studio user */
     write: true, /* Indicates whether this property is used to save data at runtime (likely when a component allows selections or inputs) */
@@ -167,7 +171,13 @@ const MyComponentMetadata = {
     name: 'Width', /* Name of the style displayed in Zyllio Studio */
     type: 'width', /* Any of the folowing: width, height, background-image, background-color, icon, size, font-size, color, font-weight,  font-style, border-width, border-color, border-radius, box-shadow */
     default: '360px' /* Default value if any, it is assigned at component creation by Zyllio Studio user */
+  }, {
+    id: 'height',
+    name: 'Height',
+    type: 'height',
+    default: '60px'
   }]
+}
 ```
 
 ## Registering Actions
@@ -210,8 +220,10 @@ class MyAction implements ActionInterface {
 const MyActionMetadata = {
   metadataVersion: 2,
   id: 'my-action',
+  icon: '',
   label: 'My action',
   category: 'Utilities',
+  transitions: ['complete'],
   properties: [{
     id: 'text',
     name: 'Write in',
@@ -228,7 +240,7 @@ To register an action to Zyllio platform, use `registry` service.
 Actions must be registered with their constructor, not with an instance.
 
 ```typescript
-registry.registerAction(MyActionMetadata, MyAction)
+zySdk.services.registry.registerAction(MyActionMetadata, MyAction, false)
 ```
 
 ## Action Metadata
@@ -248,6 +260,7 @@ const MyActionMetadata = {
   icon: Icon, /* SVG icon displayed in Zyllio Studio */
   label: 'Get random meme', /* Label displayed in Zyllio Studio */
   category: 'Memes', /* Category in which the action is displayed in Zyllio Studio  */
+  transitions: ['complete'],
   properties: [{ /* Properties to configure the action */
     id: 'value', /* Unique id of the property, should be lower case */
     name: 'Meme URL', /* Label displayed in Zyllio Studio  */
@@ -262,7 +275,7 @@ const MyActionMetadata = {
 
 ## Registering Formula functions
 
-Formula functions are piece of presentation to display complex data (math, substring, unit convertion, distance calculation)
+Formula functions calculate values, such as mathematical results, substrings, unit conversions or distances.
 
 A generation 2 Function is a Typescript class that implements `FunctionInterface`.
 
@@ -286,7 +299,7 @@ To register a Formula function to Zyllio platform, use `registry` service.
 Generation 2 formula functions must be registered with their constructor, not with an instance.
 
 ```typescript
-registry.registerFunction(AreaMetadata, AreaFunction)
+zySdk.services.registry.registerFunction(AreaMetadata, AreaFunction, false)
 ```
 
 ## Formula Function Metadata
@@ -305,6 +318,7 @@ const AreaMetadata = {
   icon: IconData,
   label: 'Area',
   category: 'Number',
+  format: 'number',
   properties: [{
     id: 'width',
     name: 'Width',
@@ -321,7 +335,7 @@ const AreaMetadata = {
 
 ## Registering Themes
 
-Themes are shade of colors to customize the appearance of screens across the whole app
+Themes define colors that customize the appearance of screens across the app.
 
 A theme is defined as per these specifications
 
@@ -344,7 +358,7 @@ const theme = {
 To register a new Theme, use `registry` service 
 
 ```typescript
-registry.registerTheme(theme)
+zySdk.services.registry.registerTheme(theme)
 ```
 
 ## Use theme from Visual components
